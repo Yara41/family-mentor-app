@@ -1,12 +1,10 @@
-const fetch = (...args) => import('node-fetch').then(({default: fetch}) => fetch(...args));
-
-exports.handler = async (event, context) => {
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method Not Allowed" };
+export default async (request) => {
+  if (request.method !== "POST") {
+    return new Response("Method Not Allowed", { status: 405 });
   }
 
   try {
-    const body = JSON.parse(event.body);
+    const body = await request.json();
     
     const response = await fetch('http://13.61.19.235:5678/webhook/fc028940-84fb-40a3-95e2-e7437566b8d7', {
       method: 'POST',
@@ -14,10 +12,8 @@ exports.handler = async (event, context) => {
       body: JSON.stringify({ question: body.question }),
     });
 
-    const text = await response.text(); // نقرأ كـ text أول
-    console.log("n8n raw response:", text); // نشوف شو راجع بالضبط
-    console.log("status:", response.status);
-
+    const text = await response.text();
+    
     let data;
     try {
       data = JSON.parse(text);
@@ -25,20 +21,22 @@ exports.handler = async (event, context) => {
       data = { output: text };
     }
 
-    return {
-      statusCode: 200,
+    return new Response(JSON.stringify(data), {
+      status: 200,
       headers: { 
         "Content-Type": "application/json",
         "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Headers": "Content-Type"
-      },
-      body: JSON.stringify(data),
-    };
+      }
+    });
+
   } catch (error) {
-    console.log("catch error:", error.message);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: "Failed to connect to n8n", details: error.message }),
-    };
+    return new Response(JSON.stringify({ error: error.message }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" }
+    });
   }
+};
+
+export const config = {
+  path: "/api/chat"
 };

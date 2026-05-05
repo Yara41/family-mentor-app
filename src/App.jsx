@@ -92,17 +92,15 @@ const ErshadApp = () => {
     setLoading(true);
 
     try {
-      // الاتصال بـ Netlify Function التي قمنا بإنشائها
-      const response = await fetch("/.netlify/functions/chat", {
+      const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ 
-          question: currentInput // إرسال السؤال بمسمى question بناءً على طلبك
+          question: currentInput
         }),
       });
 
       const data = await response.json();
-      // استخراج الرد من n8n (تأكدي أن الحقل يسمى output أو text من جهة السيرفر)
       const botText = data.output || data.text || "أعتذر، حدث خطأ في الحصول على الرد.";
       
       setChats(prev => prev.map(chat => 
@@ -112,10 +110,9 @@ const ErshadApp = () => {
       ));
     } catch (error) {
       console.error("Error:", error);
-      // إضافة رسالة خطأ في واجهة التشات للمستخدم
       setChats(prev => prev.map(chat => 
         chat.id === activeChatId 
-        ? { ...chat, messages: [...chat.messages, { id: Date.now(), text: "عذراً، واجهت مشكلة في الاتصال بالسيرفر. تأكد من تشغيل n8n.", sender: 'bot' }] }
+        ? { ...chat, messages: [...chat.messages, { id: Date.now(), text: "عذراً، واجهت مشكلة في الاتصال بالسيرفر.", sender: 'bot' }] }
         : chat
       ));
     } finally {
