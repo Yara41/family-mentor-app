@@ -11,3 +11,13 @@
 body {
   @apply bg-slate-50 text-slate-900 font-sans;
 }
+
+/* إضافة هذا القسم لتنسيق فقاعة رد المستشار */
+.message-content {
+  white-space: pre-wrap; /* هذا يضمن ظهور الأسطر الجديدة والنقاط كما هي */
+  line-height: 1.8;      /* يعطي مساحة مريحة للقراءة بين السطور */
+}
+
+.message-content ul {
+  @apply list-disc list-inside mb-4; /* لتنسيق القوائم إذا استخدمتِ Markdown */
+}
