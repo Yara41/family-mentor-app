@@ -101,7 +101,16 @@ const ErshadApp = () => {
       });
 
       const data = await response.json();
-      const botText = data.output || data.text || "أعتذر، حدث خطأ في الحصول على الرد.";
+      
+      let botText = data.output || data.text || "أعتذر، حدث خطأ في الحصول على الرد.";
+      
+      // إذا الرد فيه JSON نصي، نحاول نستخرج منه
+      if (typeof botText === 'string' && botText.includes('"output"')) {
+        try {
+          const parsed = JSON.parse(botText);
+          botText = parsed.output || botText;
+        } catch(e) {}
+      }
       
       setChats(prev => prev.map(chat => 
         chat.id === activeChatId 
