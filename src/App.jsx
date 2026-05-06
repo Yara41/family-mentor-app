@@ -29,6 +29,13 @@ const ErshadApp = () => {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const chatEndRef = useRef(null);
 
+  // مصفوفة البطاقات المقترحة
+  const quickActions = [
+    { text: "زوجي بارد عاطفياً، كيف أتعامل معه؟", icon: <Heart size={18} /> },
+    { text: "كيف أشعر بالأمان والاستقرار في بيتي؟", icon: <ShieldCheck size={18} /> },
+    { text: "كيف أعلم طفلي الاعتماد على نفسه؟", icon: <Sparkles size={18} /> },
+  ];
+
   useEffect(() => {
     localStorage.setItem('ershad_chats_v3', JSON.stringify(chats));
   }, [chats]);
@@ -73,7 +80,7 @@ const ErshadApp = () => {
   };
 
   const handleSendMessage = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
     if (!input.trim() || loading) return;
 
     const userMsg = { id: Date.now(), text: input, sender: 'user' };
@@ -104,12 +111,11 @@ const ErshadApp = () => {
       
       let botText = data.output || data.text || "أعتذر، حدث خطأ في الحصول على الرد.";
       
-      // إذا الرد فيه JSON نصي، نحاول نستخرج منه
       if (typeof botText === 'string' && botText.includes('"output"')) {
         try {
           const parsed = JSON.parse(botText);
           botText = parsed.output || botText;
-        } catch(e) {}
+        } catch(err) {}
       }
       
       setChats(prev => prev.map(chat => 
@@ -241,6 +247,26 @@ const ErshadApp = () => {
                 </div>
               </div>
             ))}
+
+            {/* البطاقات المقترحة - تظهر فقط في بداية المحادثة */}
+            {activeChat.messages.length <= 1 && !loading && (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6 animate-pulse-once">
+                {quickActions.map((action, index) => (
+                  <button
+                    key={index}
+                    onClick={() => setInput(action.text)}
+                    className="flex flex-col items-center gap-3 p-6 bg-white border border-slate-200 rounded-[2rem] text-center transition-all hover:shadow-xl hover:border-indigo-400 group active:scale-95"
+                  >
+                    <div className="w-12 h-12 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-all">
+                      {action.icon}
+                    </div>
+                    <span className="text-[14px] font-bold text-slate-700 leading-relaxed">
+                      {action.text}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            )}
             
             {loading && (
               <div className="flex justify-start items-start gap-4">
@@ -307,6 +333,12 @@ const ErshadApp = () => {
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #4B5563; border-radius: 20px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #6B7280; }
         input::placeholder { font-weight: 500; }
+        
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-pulse-once { animation: fadeIn 0.5s ease-out forwards; }
       `}} />
     </div>
   );
